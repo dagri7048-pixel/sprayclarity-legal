@@ -1,0 +1,13 @@
+[
+  {
+    "relation": ["delegate_permission/common.handle_all_urls"],
+    "target": {
+      "namespace": "android_app",
+      "package_name": "com.planoalto.sprayclarity",
+      "sha256_cert_fingerprints": [
+        "3B:4F:11:BA:56:6B:B0:4D:A1:09:F8:EC:0B:81:49:8E:34:48:A0:0F:74:63:6A:A3:5B:11:5E:86:F1:04:50:EA",
+        "E0:A1:61:E8:E6:98:EC:D2:8C:52:9A:E4:A9:F4:E5:3A:19:CA:0C:BE:11:78:C7:55:A6:17:3A:A6:73:BC:DE:61"
+      ]
+    }
+  }
+]

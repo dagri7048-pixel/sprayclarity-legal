@@ -1,0 +1,175 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Ubicación de un lote · SprayClarity</title>
+<!-- ENLACE DE UN LOTE (app 1.9.11): sprayclarity.com/lote#n=<nombre>&ll=<lat>,<lon>
+     Lo arma "Compartir lote" de la app. El punto y el nombre van DESPUÉS del # a propósito: esa parte no viaja al
+     servidor, así que la ubicación del campo no queda en ningún registro del sitio. Con la app instalada, Android abre
+     el enlace directo en la app (si el sitio publica /.well-known/assetlinks.json); si no, se ve esta página, que
+     muestra el lugar y ofrece abrirlo en la app, bajarla o verlo en Google Maps. La medición de abajo NO lleva
+     coordenadas ni nombre. -->
+<meta name="robots" content="noindex">
+<meta name="description" content="Te compartieron la ubicación de un lote. Ábrela en SprayClarity para ver sus condiciones, hora por hora.">
+<meta property="og:type" content="website"><meta property="og:site_name" content="SprayClarity"><meta property="og:locale" content="es_LA">
+<meta property="og:title" content="Te compartieron un lote · SprayClarity"><meta property="og:description" content="Ábrelo para ver sus condiciones, hora por hora: viento, ráfaga, ΔT, inversión térmica y lluvia.">
+<meta property="og:url" content="https://sprayclarity.com/lote"><meta property="og:image" content="https://sprayclarity.com/assets/landing/og-es.jpg"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image"><meta name="twitter:title" content="Te compartieron un lote · SprayClarity"><meta name="twitter:description" content="Ábrelo para ver sus condiciones, hora por hora."><meta name="twitter:image" content="https://sprayclarity.com/assets/landing/og-es.jpg">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Ctext y='.9em' font-size='90'%3E%F0%9F%92%A7%3C/text%3E%3C/svg%3E">
+<style>
+  :root{--ink:#211C14;--soft:#6B6151;--line:#E4DCCC;--go:#2E7D32;--paper:#FAF6EC;--card:#fff}
+  *{box-sizing:border-box;margin:0;padding:0}
+  html{-webkit-text-size-adjust:100%}
+  body{font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;background:var(--paper);color:var(--ink);line-height:1.5;padding:20px 16px 48px;max-width:480px;margin:0 auto}
+  [hidden]{display:none!important}
+  .brand{display:flex;align-items:center;gap:10px;margin-bottom:24px;text-decoration:none;color:var(--ink)}
+  .brand b{font-size:19px;letter-spacing:-.01em}
+  .dot{width:32px;height:32px;border-radius:9px;background:var(--go);flex:none}
+  .kick{font-size:12.5px;font-weight:700;color:var(--go);text-transform:uppercase;letter-spacing:.07em}
+  h1{font-size:27px;line-height:1.2;margin:4px 0 6px;overflow-wrap:anywhere;text-wrap:balance}
+  .co{font-family:ui-monospace,"Cascadia Mono",Consolas,monospace;font-variant-numeric:tabular-nums;font-size:15px;color:var(--soft);user-select:all}
+  .map{position:relative;height:220px;margin:16px 0 4px;border-radius:14px;overflow:hidden;border:1px solid var(--line);background:#DCD6C6}
+  .map .grid{position:absolute;left:50%;top:50%;width:768px;height:768px}
+  .map img{position:absolute;width:256px;height:256px;max-width:none;display:block}
+  .pin{position:absolute;left:50%;top:50%;width:20px;height:20px;margin:-10px 0 0 -10px;border-radius:50%;background:var(--go);border:3px solid #fff;box-shadow:0 1px 6px rgba(0,0,0,.6)}
+  .att{font-size:11px;color:var(--soft);text-align:right;margin-bottom:16px}
+  .cta,.btn{display:flex;align-items:center;justify-content:center;width:100%;padding:12px 16px;border-radius:13px;text-decoration:none;text-align:center;cursor:pointer;font-family:inherit;line-height:1.25}
+  .cta{min-height:54px;background:var(--go);color:#fff;border:1px solid var(--go);font-weight:800;font-size:16.5px}
+  .btn{min-height:48px;margin-top:10px;background:var(--card);color:var(--ink);border:1px solid var(--line);font-weight:700;font-size:15px}
+  .hint{font-size:13px;color:var(--soft);margin:8px 4px 6px;text-align:center}
+  .what{font-size:14.5px;color:var(--soft);margin-top:24px;padding-top:18px;border-top:1px solid var(--line)}
+  .bad h1{font-size:23px}
+  .bad p{color:var(--soft);margin:6px 0 18px}
+</style>
+</head>
+<body>
+<a class="brand" href="/"><span class="dot"></span><b>SprayClarity</b></a>
+
+<main id="ok" hidden>
+  <div class="kick" id="tKick">Te compartieron un lote</div>
+  <h1 id="nm">Ubicación de un lote</h1>
+  <div class="co" id="co"></div>
+  <div class="map" id="map" aria-hidden="true"></div>
+  <div class="att" id="tImg">Imagen: Esri</div>
+  <a class="cta" id="open" href="#">Abrir en SprayClarity</a>
+  <div class="hint" id="tHint">Si no se abre, instala la app y vuelve a tocar el enlace que te mandaron.</div>
+  <div class="hint" id="tDesk" hidden>Abre este enlace en tu teléfono para ver el lote en la app.</div>
+  <a class="btn" id="get" href="/app?via=lote">¿No tienes la app? Descárgala gratis</a>
+  <a class="btn" id="gm" href="#" target="_blank" rel="noopener">Ver en Google Maps</a>
+  <button class="btn" id="cp" type="button">Copiar coordenadas</button>
+  <p class="what" id="tWhat">SprayClarity lee el clima de este lote, hora por hora, y te dice cuándo conviene aplicar: viento, ráfaga, ΔT, inversión térmica y lluvia.</p>
+</main>
+
+<main id="bad" class="bad" hidden>
+  <h1 id="tBad">Este enlace no trae una ubicación.</h1>
+  <p id="tBadSub">Pídele a quien te lo mandó que lo comparta otra vez desde la app.</p>
+  <a class="btn" id="tHome" href="/">Conocer SprayClarity</a>
+</main>
+
+<script>
+(function(){
+  var T={
+    es:{title:'Ubicación de un lote',kick:'Te compartieron un lote',open:'Abrir en SprayClarity',get:'¿No tienes la app? Descárgala gratis',hint:'Si no se abre, instala la app y vuelve a tocar el enlace que te mandaron.',desk:'Abre este enlace en tu teléfono para ver el lote en la app.',maps:'Ver en Google Maps',copy:'Copiar coordenadas',copied:'Coordenadas copiadas',what:'SprayClarity lee el clima de este lote, hora por hora, y te dice cuándo conviene aplicar: viento, ráfaga, ΔT, inversión térmica y lluvia.',img:'Imagen: Esri',bad:'Este enlace no trae una ubicación.',badsub:'Pídele a quien te lo mandó que lo comparta otra vez desde la app.',home:'Conocer SprayClarity'},
+    en:{title:'A field location',kick:'Someone shared a field with you',open:'Open in SprayClarity',get:'Don’t have the app? Get it free',hint:'If it doesn’t open, install the app and tap the link you were sent again.',desk:'Open this link on your phone to see the field in the app.',maps:'View in Google Maps',copy:'Copy coordinates',copied:'Coordinates copied',what:'SprayClarity reads this field’s weather hour by hour and tells you when it’s a good time to spray: wind, gusts, ΔT, temperature inversion and rain.',img:'Imagery: Esri',bad:'This link has no location.',badsub:'Ask the person who sent it to share it again from the app.',home:'Meet SprayClarity'},
+    pt:{title:'Localização de um talhão',kick:'Compartilharam um talhão com você',open:'Abrir no SprayClarity',get:'Não tem o app? Baixe grátis',hint:'Se não abrir, instale o app e toque de novo no link que você recebeu.',desk:'Abra este link no celular para ver o talhão no app.',maps:'Ver no Google Maps',copy:'Copiar coordenadas',copied:'Coordenadas copiadas',what:'O SprayClarity lê o clima deste talhão, hora a hora, e diz quando vale a pena aplicar: vento, rajada, ΔT, inversão térmica e chuva.',img:'Imagem: Esri',bad:'Este link não traz uma localização.',badsub:'Peça a quem enviou que compartilhe de novo pelo app.',home:'Conhecer o SprayClarity'},
+    fr:{title:'Position d’une parcelle',kick:'On vous a partagé une parcelle',open:'Ouvrir dans SprayClarity',get:'Pas encore l’appli ? Téléchargez-la gratuitement',hint:'Si elle ne s’ouvre pas, installez l’appli et touchez de nouveau le lien reçu.',desk:'Ouvrez ce lien sur votre téléphone pour voir la parcelle dans l’appli.',maps:'Voir dans Google Maps',copy:'Copier les coordonnées',copied:'Coordonnées copiées',what:'SprayClarity lit la météo de cette parcelle heure par heure et vous dit quand traiter : vent, rafales, ΔT, inversion thermique et pluie.',img:'Image : Esri',bad:'Ce lien ne contient pas de position.',badsub:'Demandez à la personne qui vous l’a envoyé de le partager à nouveau depuis l’appli.',home:'Découvrir SprayClarity'}
+  };
+  var lang=String(navigator.language||'es').slice(0,2).toLowerCase();if(!T[lang])lang='es';
+  var t=T[lang];
+  function $(id){return document.getElementById(id);}
+  function txt(id,s){var el=$(id);if(el)el.textContent=s;}
+
+  /* "n=Nombre&ll=lat,lon": el mismo formato que arma la app (locLink). Devuelve null si no hay un punto válido. */
+  function leer(s){
+    var o={};
+    String(s==null?'':s).replace(/^[#?]/,'').split('&').forEach(function(kv){
+      if(!kv)return;var i=kv.indexOf('='),k=i<0?kv:kv.slice(0,i),v=i<0?'':kv.slice(i+1);
+      try{k=decodeURIComponent(k);}catch(e){}
+      v=v.replace(/\+/g,' ');try{v=decodeURIComponent(v);}catch(e){}
+      if(!(k in o))o[k]=v;
+    });
+    var m=/^\s*([+-]?\d{1,3}(?:\.\d+)?)\s*,\s*([+-]?\d{1,3}(?:\.\d+)?)\s*$/.exec(o.ll||'');
+    if(!m)return null;
+    var la=parseFloat(m[1]),lo=parseFloat(m[2]);
+    if(!isFinite(la)||!isFinite(lo)||Math.abs(la)>90||Math.abs(lo)>180||(Math.abs(la)<1e-4&&Math.abs(lo)<1e-4))return null;
+    var n=String(o.n==null?'':o.n).replace(/[<>]/g,' ').replace(/\s+/g,' ').trim();
+    if(n.length>40)n=Array.from(n).slice(0,40).join('').trim();
+    return {lat:la,lon:lo,name:n};
+  }
+  function enc(s){return encodeURIComponent(String(s)).replace(/[!'()*]/g,function(c){return '%'+c.charCodeAt(0).toString(16).toUpperCase();});}
+  function plataforma(ua,toques){
+    ua=String(ua||'');
+    if(/iPhone|iPad|iPod/i.test(ua)||(/Macintosh/.test(ua)&&toques>1))return 'ios'; /* iPadOS se presenta como Mac */
+    return /Android/i.test(ua)?'android':'otro';
+  }
+  /* la dirección que abre el lote en la app. En Android va como intent://: abre la app si está instalada y, si no,
+     lleva a la tienda, sin pantalla de error. En iPhone, el esquema propio de la app. */
+  function enlaces(p,plat){
+    var qs=(p.name?'n='+enc(p.name)+'&':'')+'ll='+p.lat.toFixed(5)+','+p.lon.toFixed(5);
+    var play='https://play.google.com/store/apps/details?id=com.planoalto.sprayclarity&referrer='+encodeURIComponent('utm_source=lote');
+    return {
+      deep:'sprayclarity://lote?'+qs,
+      open:plat==='android'?('intent://lote?'+qs+'#Intent;scheme=sprayclarity;package=com.planoalto.sprayclarity;S.browser_fallback_url='+encodeURIComponent(play)+';end'):('sprayclarity://lote?'+qs),
+      maps:'https://maps.google.com/?q='+p.lat.toFixed(5)+','+p.lon.toFixed(5),
+      coords:p.lat.toFixed(5)+', '+p.lon.toFixed(5)
+    };
+  }
+  /* mosaico de 3 × 3 teselas de la misma imagen satelital que usa la app, con el punto al centro */
+  function mosaico(la,lo,z){
+    var n=Math.pow(2,z),x=(lo+180)/360*n,r=la*Math.PI/180,y=(1-Math.log(Math.tan(r)+1/Math.cos(r))/Math.PI)/2*n;
+    /* dx, dy: cuánto se corre el mosaico desde el centro del recuadro para que el punto quede justo en el centro */
+    var x0=Math.floor(x),y0=Math.floor(y),out={dx:-Math.round((x-(x0-1))*256),dy:-Math.round((y-(y0-1))*256),tiles:[]};
+    for(var j=-1;j<=1;j++)for(var i=-1;i<=1;i++){
+      var ty=y0+j,tx=((x0+i)%n+n)%n;
+      out.tiles.push({left:(i+1)*256,top:(j+1)*256,src:(ty<0||ty>=n)?'':'https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/'+z+'/'+ty+'/'+tx});
+    }
+    return out;
+  }
+  window.SC_LOTE={leer:leer,enlaces:enlaces,mosaico:mosaico,plataforma:plataforma,T:T}; /* para las pruebas */
+
+  var p=leer(location.hash)||leer(location.search);
+  var plat=plataforma(navigator.userAgent,navigator.maxTouchPoints||0);
+  document.documentElement.lang=lang;
+  /* otro enlace de lote abierto en la misma pestaña cambia solo lo que va después del # y el navegador NO recarga:
+     sin esto quedaría a la vista el lote anterior. Se vuelve a armar la página entera. */
+  try{window.addEventListener('hashchange',function(){location.reload();});}catch(e){}
+  /* cuenta la apertura en el mismo proyecto de PostHog que /app: sin cookies, sin perfil de persona y SIN la parte del
+     enlace que lleva el punto (ni coordenadas ni nombre). Solo en el sitio publicado: una vista previa local no cuenta. */
+  if(/(^|\.)sprayclarity\.com$/.test(String(location.hostname||'')))try{
+    var rid='web-'+Math.random().toString(36).slice(2,12)+Date.now().toString(36);
+    fetch('https://us.i.posthog.com/i/v0/e/',{method:'POST',keepalive:true,headers:{'Content-Type':'application/json'},body:JSON.stringify({api_key:'phc_yUbnmZVEWeoh5z5EiCa9YhdCkiCcrFXJVthh9KwEEVzs',event:'landing_lote_open',distinct_id:rid,properties:{platform:plat,ok:p?1:0,lang:lang,$host:'sprayclarity.com',$current_url:location.origin+location.pathname,$lib:'sprayclarity-web',$process_person_profile:false}})}).catch(function(){});
+  }catch(e){}
+
+  if(!p){
+    txt('tBad',t.bad);txt('tBadSub',t.badsub);txt('tHome',t.home);
+    $('bad').hidden=false;return;
+  }
+  var L=enlaces(p,plat);
+  document.title=(p.name||t.title)+' · SprayClarity';
+  txt('tKick',t.kick);txt('nm',p.name||t.title);txt('co',L.coords);txt('tImg',t.img);
+  txt('open',t.open);txt('tHint',t.hint);txt('tDesk',t.desk);txt('get',t.get);txt('gm',t.maps);txt('cp',t.copy);txt('tWhat',t.what);
+  $('gm').href=L.maps;
+  if(plat==='otro'){$('open').hidden=true;$('tHint').hidden=true;$('tDesk').hidden=false;}
+  else $('open').href=L.open;
+  $('cp').addEventListener('click',function(){
+    var listo=function(){txt('cp',t.copied);setTimeout(function(){txt('cp',t.copy);},2200);};
+    /* si el navegador no deja copiar, las coordenadas quedan seleccionadas para copiarlas a mano */
+    var marcar=function(){try{var r=document.createRange();r.selectNodeContents($('co'));var s=getSelection();s.removeAllRanges();s.addRange(r);}catch(e){}};
+    try{navigator.clipboard.writeText(L.coords).then(listo,marcar);}catch(e){marcar();}
+  });
+  $('ok').hidden=false;
+  try{
+    var el=$('map'),M=mosaico(p.lat,p.lon,16),g=document.createElement('div');
+    g.className='grid';g.style.marginLeft=M.dx+'px';g.style.marginTop=M.dy+'px';
+    M.tiles.forEach(function(q){
+      if(!q.src)return;
+      var im=document.createElement('img');im.alt='';im.decoding='async';im.style.left=q.left+'px';im.style.top=q.top+'px';
+      im.onerror=function(){im.style.visibility='hidden';};im.src=q.src;g.appendChild(im);
+    });
+    el.appendChild(g);var pin=document.createElement('div');pin.className='pin';el.appendChild(pin);
+  }catch(e){}
+})();
+</script>
+</body>
+</html>

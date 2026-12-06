@@ -1,0 +1,5 @@
+# GitHub Pages arma este sitio con Jekyll, y Jekyll no publica las carpetas que empiezan con punto.
+# Esta línea hace que se publique /.well-known/assetlinks.json, que Android lee para abrir los enlaces
+# sprayclarity.com/lote directo en la app (versión 1.9.11 en adelante).
+# No reemplazar por un archivo .nojekyll: publicaría también la carpeta _src.
+include: [".well-known"]
